@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quant Trend + Risk Parity — Multi-Asset ETF Model</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <h1>Multi-Asset Vol-Targeted Trend + Risk Parity</h1>
+        </div>
+        <p class="subtitle" id="headerSubtitle">Loading 20-year market dataset…</p>
+      </div>
+      <div class="header-actions">
+        <span class="pill-live" id="asOfPill">As of —</span>
+        <button class="btn-ghost" id="themeToggle" title="Toggle light/dark mode">☀ Light</button>
+      </div>
+    </div>
+
+    <nav class="container tabs" role="tablist">
+      <button class="tab active" data-tab="overview" role="tab" aria-selected="true">Overview &amp; Backtest</button>
+      <button class="tab" data-tab="calculator" role="tab" aria-selected="false">Live Signals &amp; Order Calculator</button>
+      <button class="tab" data-tab="simulator" role="tab" aria-selected="false">Interactive Simulator</button>
+      <button class="tab" data-tab="rules" role="tab" aria-selected="false">Model Rules &amp; Risk</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: OVERVIEW & BACKTEST -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="kpi-grid" id="overviewKpis"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Growth of $1 (Net of 10 bps Costs &amp; 1-Day Execution Lag)</h2>
+            <p class="card-sub">Strictly causal signals · unlevered long-only · unused capital earns SHY Treasury yield</p>
+          </div>
+          <div class="segmented" id="scaleToggle">
+            <button class="seg-btn active" data-scale="logarithmic">Log Scale</button>
+            <button class="seg-btn" data-scale="linear">Linear</button>
+          </div>
+        </div>
+        <div class="chart-lg"><canvas id="equityChart"></canvas></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Underwater Drawdowns (%)</h2>
+          <p class="card-sub">Peak-to-trough decline across major market cycles</p>
+          <div class="chart-md"><canvas id="ddChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h2>Major Crisis Stress Tests (Total Return %)</h2>
+          <p class="card-sub">How defensive trend + multi-asset diversification absorbs shocks</p>
+          <div class="chart-md"><canvas id="crisisChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Historical Portfolio Allocation (Monthly Snapshots, %)</h2>
+        <p class="card-sub">Automatic shift into SHY cash during broad downtrends (2008, 2022) and across trending asset classes</p>
+        <div class="chart-md"><canvas id="allocChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>Full-Sample Comparison (<span id="spanLabel"></span>)</h2>
+        <div class="table-wrap"><table id="compTable"></table></div>
+        <p class="footnote">Sharpe, Sortino, and Alpha computed using SHY (1–3Y Treasury) excess returns. Beta measured vs. SPY. All strategies net of 10 bps per dollar traded.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Out-of-Sample Sub-Period Split</h2>
+          <p class="card-sub">Consistency across two distinct macro decades</p>
+          <div class="table-wrap"><table id="splitTable"></table></div>
+        </div>
+        <div class="card">
+          <h2>Parameter &amp; Cost Robustness</h2>
+          <p class="card-sub">Stable Sharpe &amp; drawdown across neighboring parameters and high-cost stress</p>
+          <div class="table-wrap"><table id="robTable"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE SIGNALS & ORDER CALCULATOR -->
+    <section id="tab-calculator" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Portfolio Sizing &amp; Rebalance Order Calculator</h2>
+            <p class="card-sub">Latest close data: <strong id="calcAsOf">—</strong> · Enter your account size and current shares to generate exact ETF orders</p>
+          </div>
+          <div class="segmented" id="modePresets">
+            <button class="seg-btn active" data-core="0">Defensive Trend (0% Core)</button>
+            <button class="seg-btn" data-core="50">50/50 Core SPY + Trend</button>
+            <button class="seg-btn" data-core="75">75/25 Core SPY + Trend</button>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <div class="field">
+            <label for="portfolioValue">Portfolio Value ($)</label>
+            <input type="number" id="portfolioValue" value="25000" min="100" step="500" />
+          </div>
+          <div class="field">
+            <label for="coreSpySlider">Core SPY Overlay: <strong id="coreSpyVal">0%</strong></label>
+            <input type="range" id="coreSpySlider" min="0" max="80" step="5" value="0" />
+          </div>
+          <div class="field">
+            <label for="shareMode">Share Sizing</label>
+            <select id="shareMode">
+              <option value="whole" selected>Whole Shares (integer)</option>
+              <option value="fractional">Fractional Shares (2 decimals)</option>
+            </select>
+          </div>
+          <div class="field field-btn">
+            <button class="btn-ghost" id="resetCurrentShares">Clear Current Shares</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="calcTable"></table>
+        </div>
+
+        <div class="calc-summary" id="calcSummary"></div>
+      </div>
+
+      <div class="card">
+        <h2>Multi-Horizon Trend Breakdown (3M / 6M / 12M Excess Return vs. SHY)</h2>
+        <p class="card-sub">Each risky ETF earns +1/3 trend weight for every horizon outperforming 1–3Y Treasuries (SHY)</p>
+        <div class="table-wrap"><table id="trendDetailTable"></table></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INTERACTIVE SIMULATOR -->
+    <section id="tab-simulator" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Live In-Browser Walk-Forward Simulator</h2>
+            <p class="card-sub">Runs the exact strictly-causal backtest directly in your browser across 5,200+ trading days</p>
+          </div>
+          <button class="btn-ghost" id="simReset">Reset Defaults</button>
+        </div>
+
+        <div class="sim-controls">
+          <div class="field">
+            <label for="simTargetVol">Target Volatility: <strong id="simTargetVolVal">10%</strong></label>
+            <input type="range" id="simTargetVol" min="6" max="16" step="1" value="10" />
+          </div>
+          <div class="field">
+            <label for="simCoreSpy">Core SPY Overlay: <strong id="simCoreSpyVal">0%</strong></label>
+            <input type="range" id="simCoreSpy" min="0" max="80" step="5" value="0" />
+          </div>
+          <div class="field">
+            <label for="simVolWin">Vol Window: <strong id="simVolWinVal">60 days</strong></label>
+            <input type="range" id="simVolWin" min="30" max="120" step="10" value="60" />
+          </div>
+          <div class="field">
+            <label for="simCost">Cost + Slippage: <strong id="simCostVal">10 bps</strong></label>
+            <input type="range" id="simCost" min="0" max="30" step="5" value="10" />
+          </div>
+          <div class="field">
+            <label for="simDeadband">Deadband: <strong id="simDeadbandVal">2%</strong></label>
+            <input type="range" id="simDeadband" min="0" max="5" step="1" value="2" />
+          </div>
+          <div class="field">
+            <label for="simFreq">Rebalance Frequency</label>
+            <select id="simFreq">
+              <option value="monthly" selected>Monthly (Month-End)</option>
+              <option value="weekly">Weekly (Fridays)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="simKpis"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Simulated Equity Curve vs. Benchmarks (Log Scale)</h2>
+            <p class="card-sub" id="simTimingNote">Ready</p>
+          </div>
+        </div>
+        <div class="chart-lg"><canvas id="simEquityChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>Simulated Underwater Drawdown (%)</h2>
+        <div class="chart-md"><canvas id="simDdChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MODEL RULES & RISK -->
+    <section id="tab-rules" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Exact Algorithm Specification</h2>
+          <ol class="rules-list">
+            <li><strong>Orthogonal 6-ETF Universe:</strong> US Equities (<code>SPY</code>), Int'l Developed (<code>EFA</code>), Long US Treasuries (<code>TLT</code>), Gold (<code>GLD</code>), Broad Commodities (<code>DBC</code>), and 1–3Y T-Bills Cash Reserve (<code>SHY</code>).</li>
+            <li><strong>Multi-Horizon Time-Series Momentum:</strong> For each risky asset, compare trailing 63d (3M), 126d (6M), and 252d (12M) total return against <code>SHY</code>. Trend score = fraction of horizons beating cash (<code>0, 1/3, 2/3, 1</code>).</li>
+            <li><strong>Inverse-Volatility Risk Parity:</strong> Compute trailing 60-day annualized volatility &sigma;<sub>i</sub>. Base risk-parity weight is proportional to <code>1 / &sigma;<sub>i</sub></code>, multiplied by the asset's trend score.</li>
+            <li><strong>Covariance Volatility Targeting (Unlevered):</strong> Estimate ex-ante portfolio volatility from the trailing 60-day covariance matrix and scale exposure toward 10% annualized vol—strictly capped at 100% total risky weight (no leverage/margin) and 45% single-asset max. Residual weight earns yield in <code>SHY</code>.</li>
+            <li><strong>Execution Discipline:</strong> Strictly causal (signals from <code>t-1</code> close executed at <code>t</code> close), monthly rebalance, 2% drift deadband, and 10 bps cost per dollar traded.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h2>Honest Limitations &amp; Failure Modes</h2>
+          <ul class="rules-list">
+            <li><strong>No Guarantees:</strong> Historical risk premia (time-series momentum &amp; risk parity) can underperform for years or break down in new macro regimes.</li>
+            <li><strong>V-Shaped Crashes &amp; Whipsaws:</strong> Monthly trend filters react after a drawdown begins (e.g., Q4 2018 <code>-14.1%</code>, COVID <code>-10.3%</code>) and suffer whipsaws in sideways markets.</li>
+            <li><strong>Opportunity Cost in US-Only Bull Markets:</strong> Because the standalone defensive model runs ~0.19 SPY beta across 5 asset classes, it lags 100% <code>SPY</code> during prolonged US equity bull runs. Pairing it in a <strong>50/50 Core SPY + Trend</strong> overlay balances compounding and crisis protection.</li>
+            <li><strong>Tax Drag:</strong> ~225%/yr turnover produces short-term capital gains in taxable accounts; this architecture is significantly more efficient inside tax-advantaged accounts (IRA/401k/ISA) or with lower-turnover variants.</li>
+            <li><strong>Daily Auto-Refresh:</strong> A GitHub Actions workflow refreshes Yahoo Finance adjusted closes every weekday after US market close (21:30 UTC) and updates the live signals automatically.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p><strong>Research &amp; Educational Tool Only — Not Financial Advice.</strong> Past simulated performance does not guarantee future results. Always paper-trade and verify broker fees, spreads, and taxes before allocating capital.</p>
+    <p><a href="https://github.com/nickfreem4n/quant-trend-model" target="_blank" rel="noopener">View Source Code &amp; Python Engine on GitHub</a></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
