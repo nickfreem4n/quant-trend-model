@@ -27,6 +27,7 @@
       <button class="tab active" data-tab="overview" role="tab" aria-selected="true">Overview &amp; Backtest</button>
       <button class="tab" data-tab="calculator" role="tab" aria-selected="false">Live Signals &amp; Order Calculator</button>
       <button class="tab" data-tab="simulator" role="tab" aria-selected="false">Interactive Simulator</button>
+      <button class="tab" data-tab="bsmc" role="tab" aria-selected="false">Black-Scholes &amp; Monte Carlo</button>
       <button class="tab" data-tab="rules" role="tab" aria-selected="false">Model Rules &amp; Risk</button>
     </nav>
   </header>
@@ -199,7 +200,104 @@
       </div>
     </section>
 
-    <!-- TAB 4: MODEL RULES & RISK -->
+    <!-- TAB 4: BLACK-SCHOLES & MONTE CARLO OPTIONS LAB -->
+    <section id="tab-bsmc" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Black-Scholes Pricer, Greeks &amp; Monte Carlo Simulator</h2>
+            <p class="card-sub">Closed-form European pricing vs. risk-neutral GBM Monte Carlo convergence &amp; discrete delta-hedging P&amp;L</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <div class="segmented" id="bsPresets">
+              <button class="seg-btn active" data-preset="lec23">Lecture 2.3 ($100 ATM)</button>
+              <button class="seg-btn" data-preset="otm_call">OTM Call</button>
+              <button class="seg-btn" data-preset="prot_put">Protective Put</button>
+            </div>
+            <button class="btn-ghost" id="bsResim">↻ New Paths</button>
+          </div>
+        </div>
+
+        <div class="bs-controls">
+          <div class="field">
+            <label for="bsSpot">Spot Price S₀ ($)</label>
+            <input type="number" id="bsSpot" value="100" min="1" step="1" />
+          </div>
+          <div class="field">
+            <label for="bsStrike">Strike Price K ($)</label>
+            <input type="number" id="bsStrike" value="100" min="1" step="1" />
+          </div>
+          <div class="field">
+            <label for="bsType">Option Type</label>
+            <select id="bsType">
+              <option value="call" selected>European Call</option>
+              <option value="put">European Put</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bsMarketPrice">Market Ask Quote ($)</label>
+            <input type="number" id="bsMarketPrice" value="14.10" min="0.01" step="0.10" />
+          </div>
+          <div class="field">
+            <label for="bsVol">Volatility σ: <strong id="bsVolVal">30%</strong></label>
+            <input type="range" id="bsVol" min="5" max="80" step="1" value="30" />
+          </div>
+          <div class="field">
+            <label for="bsRate">Risk-Free Rate r: <strong id="bsRateVal">5.0%</strong></label>
+            <input type="range" id="bsRate" min="0" max="10" step="0.5" value="5" />
+          </div>
+          <div class="field">
+            <label for="bsTime">Time to Expiry T: <strong id="bsTimeVal">1.00 yr</strong></label>
+            <input type="range" id="bsTime" min="0.1" max="3.0" step="0.05" value="1.0" />
+          </div>
+          <div class="field">
+            <label for="bsPaths">Monte Carlo Paths: <strong id="bsPathsVal">10,000</strong></label>
+            <input type="range" id="bsPaths" min="1000" max="25000" step="1000" value="10000" />
+          </div>
+          <div class="field">
+            <label for="bsHedgeSteps">Delta-Hedge Rebalances</label>
+            <select id="bsHedgeSteps">
+              <option value="12">Monthly (12 steps)</option>
+              <option value="52" selected>Weekly (52 steps)</option>
+              <option value="126">Twice-Weekly (126 steps)</option>
+            </select>
+          </div>
+        </div>
+        <p class="card-sub" id="bsPerfNote" style="margin-bottom:0">Ready</p>
+      </div>
+
+      <div class="kpi-grid" id="bsKpis"></div>
+
+      <div class="greeks-grid" id="greeksBar"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Risk-Neutral GBM Sample Paths</h2>
+          <p class="card-sub">35 simulated trajectories under dS<sub>t</sub> = rS<sub>t</sub>dt + &sigma;S<sub>t</sub>dW<sub>t</sub></p>
+          <div class="chart-md"><canvas id="bsPathsChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h2>Monte Carlo Convergence to Black-Scholes</h2>
+          <p class="card-sub">Antithetic estimator + 95% confidence band converging onto closed-form BS (Feynman-Kac)</p>
+          <div class="chart-md"><canvas id="bsConvChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Option Fair Value, Expiry Payoff &amp; Delta vs. Spot</h2>
+          <p class="card-sub">Convexity (Gamma) lifts today's option value above intrinsic payoff</p>
+          <div class="chart-md"><canvas id="bsProfileChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h2>Discrete Delta-Hedged P&amp;L Distribution (300 Trades)</h2>
+          <p class="card-sub">Buying at your Market Ask quote &amp; delta-hedging discretely (2 bps stock cost) — single trades are noisy, positive edge wins in expectation</p>
+          <div class="chart-md"><canvas id="bsHedgeChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: MODEL RULES & RISK -->
     <section id="tab-rules" class="tab-panel">
       <div class="grid-2">
         <div class="card">
@@ -231,6 +329,7 @@
     <p><a href="https://github.com/nickfreem4n/quant-trend-model" target="_blank" rel="noopener">View Source Code &amp; Python Engine on GitHub</a></p>
   </footer>
 
+  <script src="bs_mc.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

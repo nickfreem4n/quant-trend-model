@@ -313,6 +313,31 @@ tr.hl td {
 .sim-controls {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.bs-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0 12px;
+  align-items: end;
+}
+.greeks-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.greek-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.greek-pill .g-name { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.greek-pill .g-val { font-size: 17px; font-variant-numeric: tabular-nums; color: var(--text); }
+.greek-pill .g-sub { font-size: 10.5px; color: var(--muted); }
 
 .field {
   display: flex;
@@ -396,7 +421,8 @@ td input.share-input {
 @media (max-width: 860px) {
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-2 { grid-template-columns: 1fr; }
-  .controls-row, .sim-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .controls-row, .sim-controls, .bs-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .greeks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) {
   .controls-row, .sim-controls { grid-template-columns: 1fr; }

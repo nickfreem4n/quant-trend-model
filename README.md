@@ -1,20 +1,18 @@
-# Multi-Asset Vol-Targeted Trend + Risk Parity ETF Model
+# Multi-Asset Vol-Targeted Trend + Risk Parity & Black-Scholes / Monte Carlo Lab
 
-Live interactive dashboard, order calculator, and in-browser backtest simulator:
+Live interactive dashboard, order calculator, in-browser backtest simulator, and Black-Scholes / Monte Carlo options lab:
 **https://nickfreem4n.github.io/quant-trend-model/**
 
-## Overview
+## Modules Included
 
-An unlevered, retail-friendly systematic ETF model built around well-documented risk premia (multi-horizon time-series momentum + inverse-volatility risk parity + covariance volatility targeting) across 6 liquid ETFs:
-
-- `SPY` — US Equities
-- `EFA` — International Developed Equities
-- `TLT` — 20+ Year US Treasuries
-- `GLD` — Physical Gold
-- `DBC` — Broad Commodities
-- `SHY` — 1–3 Year US Treasury Bills (Cash Reserve)
-
-All backtests are strictly causal (1-day execution lag, zero lookahead), net of 10 bps transaction cost + slippage per dollar traded, with a 2% drift deadband and monthly rebalancing.
+1. **Buy Side — Multi-Asset Vol-Targeted Trend + Risk Parity ETF Model (`model.py`, `run_backtest.py`):**
+   - Orthogonal 6-ETF universe: `SPY`, `EFA`, `TLT`, `GLD`, `DBC` + `SHY` (Cash Reserve)
+   - Multi-horizon time-series momentum (3M/6M/12M excess return vs. `SHY`) + 60-day inverse-volatility risk parity + 10% ex-ante covariance volatility targeting (unlevered, monthly rebalance, 2% deadband, 10 bps cost, 1-day execution lag)
+2. **Sell Side — Black-Scholes & Monte Carlo Options Engine (`black_scholes.py`, `docs/bs_mc.js`):**
+   - Exact closed-form European Call/Put pricing & analytical Greeks ($\Delta, \Gamma, \mathcal{V}, \Theta, \rho$)
+   - Newton-Raphson / bisection Implied Volatility solver & theoretical edge calculator
+   - Antithetic GBM risk-neutral Monte Carlo pricer with 95% confidence convergence bands
+   - Discrete delta-hedging P&L distribution simulator (with transaction costs)
 
 ## Daily Auto-Refresh
 
