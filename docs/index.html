@@ -27,6 +27,7 @@
       <button class="tab active" data-tab="overview" role="tab" aria-selected="true">Overview &amp; Backtest</button>
       <button class="tab" data-tab="calculator" role="tab" aria-selected="false">ETF Signals &amp; Orders</button>
       <button class="tab" data-tab="stocks" role="tab" aria-selected="false">Single Stocks (Top-8)</button>
+      <button class="tab" data-tab="dcf" role="tab" aria-selected="false">Monte Carlo DCF</button>
       <button class="tab" data-tab="simulator" role="tab" aria-selected="false">Interactive Simulator</button>
       <button class="tab" data-tab="bsmc" role="tab" aria-selected="false">Black-Scholes &amp; Monte Carlo</button>
       <button class="tab" data-tab="rules" role="tab" aria-selected="false">Model Rules &amp; Risk</button>
@@ -201,7 +202,103 @@
       </div>
     </section>
 
-    <!-- TAB 4: INTERACTIVE SIMULATOR -->
+    <!-- TAB 4: MONTE CARLO DCF & REVERSE DCF LAB -->
+    <section id="tab-dcf" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Monte Carlo DCF &amp; Reverse DCF Valuation Lab</h2>
+            <p class="card-sub">Auto-loaded from official SEC EDGAR 10-K/10-Q filings (edit any field to value any custom stock)</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <select id="dcfTickerSelect" style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:7px 10px;border-radius:8px;font-size:13px"></select>
+            <button class="btn-ghost" id="dcfResim">↻ Re-Run 10k</button>
+          </div>
+        </div>
+
+        <p class="card-sub" id="dcfCompanyNote" style="margin-top:4px;color:var(--accent)">Loading SEC EDGAR fundamentals…</p>
+
+        <div class="bs-controls">
+          <div class="field">
+            <label for="dcfPrice">Market Price ($)</label>
+            <input type="number" id="dcfPrice" value="337.56" step="0.5" min="0.01" />
+          </div>
+          <div class="field">
+            <label for="dcfFcf">Base Free Cash Flow ($M)</label>
+            <input type="number" id="dcfFcf" value="136060" step="500" />
+          </div>
+          <div class="field">
+            <label for="dcfShares">Diluted Shares (M)</label>
+            <input type="number" id="dcfShares" value="14720.3" step="10" min="0.1" />
+          </div>
+          <div class="field">
+            <label for="dcfCash">Cash &amp; ST Inv ($M)</label>
+            <input type="number" id="dcfCash" value="56720" step="500" min="0" />
+          </div>
+          <div class="field">
+            <label for="dcfDebt">Total Debt ($M)</label>
+            <input type="number" id="dcfDebt" value="78110" step="500" min="0" />
+          </div>
+          <div class="field">
+            <label for="dcfYears">Projection Horizon</label>
+            <select id="dcfYears">
+              <option value="5">5 Years (Single Stage)</option>
+              <option value="10" selected>10 Years (5Y + Linear Fade)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dcfGrowth">5Y FCF Growth Mean: <strong id="dcfGrowthVal">8.0%</strong></label>
+            <input type="range" id="dcfGrowth" min="-5" max="30" step="0.5" value="8" />
+          </div>
+          <div class="field">
+            <label for="dcfGrowthStd">Growth Uncertainty (σ): <strong id="dcfGrowthStdVal">±3.0%</strong></label>
+            <input type="range" id="dcfGrowthStd" min="0.5" max="10" step="0.5" value="3" />
+          </div>
+          <div class="field">
+            <label for="dcfWacc">WACC Mean: <strong id="dcfWaccVal">7.5%</strong></label>
+            <input type="range" id="dcfWacc" min="5" max="16" step="0.25" value="7.5" />
+          </div>
+          <div class="field">
+            <label for="dcfWaccStd">WACC Uncertainty (σ): <strong id="dcfWaccStdVal">±1.0%</strong></label>
+            <input type="range" id="dcfWaccStd" min="0.25" max="3" step="0.25" value="1" />
+          </div>
+          <div class="field">
+            <label for="dcfTermG">Terminal Growth Rate: <strong id="dcfTermGVal">2.5%</strong></label>
+            <input type="range" id="dcfTermG" min="1" max="4" step="0.25" value="2.5" />
+          </div>
+        </div>
+        <p class="card-sub" id="dcfTvNote" style="margin-bottom:0">Ready</p>
+      </div>
+
+      <div class="kpi-grid" id="dcfKpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>10,000-Trial Intrinsic Value Distribution</h2>
+          <p class="card-sub">Green bars = scenarios worth more than today's market price · Red bars = overvalued scenarios</p>
+          <div class="chart-md"><canvas id="dcfHistChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h2>Projected Annual FCF vs. Discounted Present Value ($B)</h2>
+          <p class="card-sub">Shows how much value is captured in explicit cash flows vs. terminal value</p>
+          <div class="chart-md"><canvas id="dcfFcfChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>WACC × Terminal Growth Sensitivity Matrix (Fair Value / Share &amp; Upside)</h2>
+        <p class="card-sub">Outlined center cell = your current base assumptions · Green ≥ +15% margin of safety · Red ≤ −15%</p>
+        <div class="table-wrap"><table id="dcfMatrixTable"></table></div>
+      </div>
+
+      <div class="card">
+        <h2>SEC EDGAR Reverse-DCF Screener (Sorted by Lowest Market-Implied Growth)</h2>
+        <p class="card-sub">Click any company row to load its official SEC filings directly into the Monte Carlo DCF lab above (excludes banks/negative-FCF utilities)</p>
+        <div class="table-wrap"><table id="dcfScreenerTable"></table></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: INTERACTIVE SIMULATOR -->
     <section id="tab-simulator" class="tab-panel">
       <div class="card">
         <div class="card-head">
@@ -391,6 +488,7 @@
   </footer>
 
   <script src="stocks.js"></script>
+  <script src="dcf.js"></script>
   <script src="bs_mc.js"></script>
   <script src="app.js"></script>
 </body>

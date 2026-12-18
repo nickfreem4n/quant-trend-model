@@ -644,6 +644,7 @@ function bindEvents() {
       document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
       if (btn.dataset.tab === "simulator" && !CHARTS.simEq) runClientSimulation();
       if (btn.dataset.tab === "stocks" && typeof window.renderStocksTab === "function") window.renderStocksTab();
+      if (btn.dataset.tab === "dcf" && typeof window.runMonteCarloDCF === "function") window.runMonteCarloDCF();
       if (btn.dataset.tab === "bsmc" && typeof window.runBSMCLab === "function") window.runBSMCLab();
     });
   });
@@ -713,6 +714,9 @@ function bindEvents() {
     if (document.getElementById("tab-stocks")?.classList.contains("active") && typeof window.renderStocksTab === "function") {
       window.renderStocksTab();
     }
+    if (document.getElementById("tab-dcf")?.classList.contains("active") && typeof window.runMonteCarloDCF === "function") {
+      window.runMonteCarloDCF();
+    }
   });
 }
 
@@ -720,6 +724,7 @@ async function init() {
   bindEvents();
   if (typeof window.bindBSLab === "function") window.bindBSLab();
   if (typeof window.initStocksTab === "function") window.initStocksTab();
+  if (typeof window.initDcfTab === "function") window.initDcfTab();
   try {
     const [resR, pxR] = await Promise.all([
       fetch("data/results.json"),

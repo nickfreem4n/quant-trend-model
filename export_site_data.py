@@ -9,6 +9,7 @@ from pathlib import Path
 from data_loader import DEFAULT_TICKERS, load_prices
 import run_backtest
 import stock_model
+import dcf_data
 
 ROOT = Path(__file__).resolve().parent
 SITE_DATA = ROOT / "docs" / "data"
@@ -18,9 +19,10 @@ def main() -> None:
     force = "--refresh" in sys.argv
     prices = load_prices(force_refresh=force)
 
-    # Re-run full ETF backtest + Single-Stock Momentum Screener
+    # Re-run full ETF backtest + Single-Stock Momentum Screener + SEC EDGAR DCF Dataset
     run_backtest.main()
     stock_model.main(force_refresh=force)
+    dcf_data.build_dcf_dataset(force_refresh=False)
 
     SITE_DATA.mkdir(parents=True, exist_ok=True)
     results_src = ROOT / "results.json"
