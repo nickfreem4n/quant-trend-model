@@ -25,7 +25,8 @@
 
     <nav class="container tabs" role="tablist">
       <button class="tab active" data-tab="overview" role="tab" aria-selected="true">Overview &amp; Backtest</button>
-      <button class="tab" data-tab="calculator" role="tab" aria-selected="false">Live Signals &amp; Order Calculator</button>
+      <button class="tab" data-tab="calculator" role="tab" aria-selected="false">ETF Signals &amp; Orders</button>
+      <button class="tab" data-tab="stocks" role="tab" aria-selected="false">Single Stocks (Top-8)</button>
       <button class="tab" data-tab="simulator" role="tab" aria-selected="false">Interactive Simulator</button>
       <button class="tab" data-tab="bsmc" role="tab" aria-selected="false">Black-Scholes &amp; Monte Carlo</button>
       <button class="tab" data-tab="rules" role="tab" aria-selected="false">Model Rules &amp; Risk</button>
@@ -140,7 +141,67 @@
       </div>
     </section>
 
-    <!-- TAB 3: INTERACTIVE SIMULATOR -->
+    <!-- TAB 3: SINGLE STOCKS (TOP-8 MOMENTUM SCREENER) -->
+    <section id="tab-stocks" class="tab-panel">
+      <div class="kpi-grid" id="stockKpis"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Top-8 Diversified Single-Stock Basket (As of <span id="stockAsOf">—</span>)</h2>
+            <p class="card-sub">Ranked by 12-1M risk-adjusted momentum · filtered above 200d SMA · capped at max 2 stocks per sector · weighted by inverse 60d vol</p>
+          </div>
+        </div>
+
+        <div class="controls-row" style="grid-template-columns: repeat(2, minmax(0, 260px));">
+          <div class="field">
+            <label for="stockPortVal">Portfolio Value ($)</label>
+            <input type="number" id="stockPortVal" value="25000" min="500" step="500" />
+          </div>
+          <div class="field">
+            <label for="stockShareMode">Share Sizing</label>
+            <select id="stockShareMode">
+              <option value="whole" selected>Whole Shares (integer)</option>
+              <option value="fractional">Fractional Shares (2 decimals)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap"><table id="stockTopTable"></table></div>
+        <div class="calc-summary" id="stockCalcSummary"></div>
+        <p class="footnote"><strong>*Survivorship Bias &amp; Idiosyncratic Risk Warning:</strong> Backtesting a static list of today's 30 mega-cap stocks overstates historical return because past delisted/failing companies are excluded. Single stocks carry severe company-specific earnings &amp; headline risk—never concentrate in just 1–2 names.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Walk-Forward Equity Curve vs. SPY (Log Scale)</h2>
+          <p class="card-sub">Monthly rebalance · 1-day lag · 10 bps cost</p>
+          <div class="chart-md"><canvas id="stockEqChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h2>Underwater Drawdowns (%)</h2>
+          <p class="card-sub">Single-stock basket vs. S&amp;P 500</p>
+          <div class="chart-md"><canvas id="stockDdChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Full 30-Stock Screener Rankings</h2>
+            <p class="card-sub">Every stock scored by (12-1M Return) / (60d Volatility)</p>
+          </div>
+          <div class="field" style="min-width:160px">
+            <select id="stockSectorFilter">
+              <option value="ALL">All Sectors</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap"><table id="stockAllTable"></table></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE SIMULATOR -->
     <section id="tab-simulator" class="tab-panel">
       <div class="card">
         <div class="card-head">
@@ -329,6 +390,7 @@
     <p><a href="https://github.com/nickfreem4n/quant-trend-model" target="_blank" rel="noopener">View Source Code &amp; Python Engine on GitHub</a></p>
   </footer>
 
+  <script src="stocks.js"></script>
   <script src="bs_mc.js"></script>
   <script src="app.js"></script>
 </body>

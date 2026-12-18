@@ -32,7 +32,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data/results.json docs/data/prices.json
+          git add docs/data/results.json docs/data/prices.json docs/data/stocks.json
           if ! git diff --cached --quiet; then
             DATE=$(date -u +%Y-%m-%d)
             git commit -m "chore: refresh ETF data and live signals (${DATE})"
